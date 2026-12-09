@@ -1,0 +1,45 @@
+name: GB 2024 NESO independent data acquisition
+
+on:
+  push:
+    branches:
+      - research/gb-2024-neso-recovery-20261209
+    paths:
+      - "research/gb-2024-neso/scripts/download_neso_2024.py"
+      - ".github/workflows/gb-2024-neso-data-acquisition.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gb-2024-neso-data-acquisition
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    name: Download and audit official NESO 2024 data
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out data-acquisition repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and validate NESO source files
+        run: python -u research/gb-2024-neso/scripts/download_neso_2024.py
+
+      - name: Upload raw-source snapshot and acquisition manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gb-2024-neso-raw-data-${{ github.run_id }}
+          path: |
+            data/raw/gb_2024/*.csv
+            data/acquisition_manifest_gb_2024.json
+          if-no-files-found: warn
+          retention-days: 7
