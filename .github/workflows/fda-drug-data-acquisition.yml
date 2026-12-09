@@ -1,0 +1,45 @@
+name: FDA drug recall research data acquisition
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "research/drug-recall-data/scripts/download_fda_drug_data.py"
+      - ".github/workflows/fda-drug-data-acquisition.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fda-drug-data-acquisition
+  cancel-in-progress: true
+
+jobs:
+  acquire:
+    name: Download and audit official FDA bulk data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and validate FDA source files
+        run: python research/drug-recall-data/scripts/download_fda_drug_data.py
+
+      - name: Upload raw-source snapshot and acquisition manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fda-drug-recall-raw-data-${{ github.run_id }}
+          path: |
+            data/raw/*.zip
+            data/acquisition_manifest.json
+          if-no-files-found: warn
+          retention-days: 7
