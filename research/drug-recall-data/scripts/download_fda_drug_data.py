@@ -114,3 +114,5 @@ print("\nMANIFEST=" + str(manifest_path))
 print("SUCCESSFUL_DATASETS=" + str(sum(v["status"] == "downloaded_and_validated" for v in manifest["datasets"].values())))
 if not all_ok:
     sys.exit(1)
+
+# Workflow trigger commit: execute the validated acquisition pipeline.
